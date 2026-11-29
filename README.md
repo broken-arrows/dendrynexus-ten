@@ -1,62 +1,101 @@
-DendryNexus
-======
+# DendryNexus-Ten
 
-[![Build Status](https://travis-ci.org/dendry/dendry.svg?branch=master)](https://travis-ci.org/dendry/dendry)
-[![Dependencies Status](https://david-dm.org/dendry/dendry.svg)](https://david-dm.org/dendry/dendry)
-[![Test Coverage](https://coveralls.io/repos/dendry/dendry/badge.png?branch=master)](https://coveralls.io/r/dendry/dendry)
+Standalone fork of [DendryNexus](https://github.com/aucchen/dendrynexus), originally developed for Route to Itaca. See LICENSE and CREDITS.
 
+## What `-ten` adds on top of DendryNexus
 
-DendryNexus is an interactive fiction framework based on [Dendry](https://github.com/aucchen/dendry). It is a strict superset of dendry, and has all of its features, but in addition has support for the card-game paradigm used in the now-defunct [StoryNexus](http://wiki.failbettergames.com/). Unlike StoryNexus, DendryNexus works entirely in the browser and does not have a server component.
+- **Conditional scene images** work with `face-image`, `card-image`, `choice-image`,
+  `set-bg`, and `set-sprites` in Classic and Desk. Write clauses in priority order.
+  The first true condition selects the value. A final unconditional value is optional.
+  If nothing matches, the property behaves as omitted. A choice can therefore
+  inherit its destination's image when its own conditions do not match.
 
-Right now, using DendryNexus is not recommended unless you have used dendry previously, are somewhat familiar with the StoryNexus paradign, and can debug js/html/css.
+  ```dry
+  face-image: img/erc/martarovira.jpg if {! return Q.erc_leader === "Marta Rovira"; !}; img/erc/junqueras.jpg
+  set-sprites: topLeft: img/erc/junqueras.jpg, bottomRight: img/erc/martarovira.jpg if meeting; none
+  ```
 
-The best way to get started with dendry is to read [smhwr's guide](https://smwhr.notion.site/Getting-started-with-Dendry-188e7e39a961497fb2d0a0deee0c21a0).
+  Each conditional sprite branch supplies the whole layout. Plain sprite lists
+  update individual positions. Use `none` to clear the layout. The chosen face
+  image stays with its displayed page across continuations, save/load and locale
+  refresh. Drawn cards keep the art selected at draw time.
+- **`choice-image` optional scene/choice attribute**: an image URL passed through as
+  `choiceImage` in choice display records (a choice override takes precedence over
+  its destination scene). Classic reuses `.card` and `.card-img` for illustrated
+  choices, with the title and subtitle alongside. Rows use one column unless there
+  is room for two. Text-only choices follow in the ordinary `.choices` list.
+  Hiding portraits returns all choices to that ordinary list. This is independent of
+  `card-image` and `face-image`. Desk displays the portrait alongside the choice title.
+- **`role` scene attribute**: a case-insensitive, compiler-validated enum naming which UI surface a scene
+  renders on: `desk`, `deck`, `card`, `pinned-action`, `newspaper`, `event`, `info-tab`,
+  `pause-item`, `main-menu-item`, `library-item`, `ending`, `default`. Additive and
+  presentation-only (tags still drive deck draw-pools). `default`/inheritance is resolved
+  by the UI adapter at runtime. Authored role values compile to lowercase
+  (for example, `Card-GOV` becomes `card-gov`).
+- **`info` manifest → `game.json`**: the compiler emits a whitelisted `info` block
+  (`title`, `author`, `ifid`, `version`, `languages`) so the runtime can read game-level metadata.
+  `languages: en ca` in `info.dry` declares the locale set. Browser persistence uses
+  `dnt:<ifid>` without a separate `storage-id`. (Also fixes a Windows-only bug
+  where `info.dry` was silently skipped by a forward-slash-only path check.)
+- **Runtime i18n overlay**: `engine.setLocale(locale, catalog)` installs a translation
+  catalog keyed by English templates, with named inserts, nested recipes and
+  select/plural entries. Engine-owned presentation recipes capture context while
+  qualities and saved fallback prose remain English. Locale refresh redraws
+  existing output without replaying actions or consuming randomness. See
+  [LOCALIZATION.md](LOCALIZATION.md) for the authoring and catalog contract.
+- **`on-display`-on-load fix**: `onDisplay` now re-fires when a saved state is loaded,
+  before choices are recompiled, matching normal scene entry.
 
-To install:
+## Development
 
-`npm install -g .`
+Install dependencies with `npm ci`. Run the test suite with `npm test` and check dependencies with `npm audit`.
 
-To create a new project:
+## Build commands
 
-`dendrynexus new`
+- `dendrynexus-ten compile`: compile the authored game into `out/game.json`.
+- `dendrynexus-ten make-html`: build the engine's classic browser shell. Add
+  `--publish-game-lib` when that shell loads `source/lib/`; this requires
+  `source/lib/index.js` and copies the directory to `out/html/lib/`.
+  Add `--publish-game-assets` to validate and publish `source/img/` and declared
+  locales' runtime `content.json`/`ui.json` files. Missing required inputs fail;
+  untranslated entries warn and keep English fallback. Reports are excluded.
+- `dendrynexus-ten audit`: check compiled scene code for browser globals and,
+  when supplied by `dendrynexus.audit.mjs`, validate widget and derivation names.
+- `make-html --unminified` leaves `core.js` readable. `--pretty` is an older alias;
+  the default build minifies it with Terser.
 
-To create a playable html/js from a dendrynexus project:
+This CLI does not build a project's separate Vue/Vite UI. In Route to Ítaca,
+`npm run build:classic` combines the old UI build, library/asset publication and
+the project audit. `npm run audit` runs the engine's compiled-content audit and
+runtime asset validation together. `npm run package` builds both UIs and stages
+them locally; these project commands are defined in the repository root.
 
-`dendrynexus make-html`
-
-## DendryNexus Features
+## Core features (from DendryNexus)
 
 ### Hands
 
-A scene with the property `is-hand: true` will be presented as a hand, showing the choices in this scene as decks, the cards in the hand, and the pinned cards.
-
-All choices available in a "hand" scene should be either decks or pinned cards, and will be displayed as such.
+A scene with `is-hand: true` is presented as a hand: its choices are shown as the decks,
+the hand cards, and the pinned cards.
 
 ### Decks
 
-Decks are implemented as individual dendry scenes that do not have any text, but do have the `is-deck: true` property, as well as a set of potential choices (most likely tag choices). In order to draw from a deck, DendryNexus will identify all of the available scenes from the deck-scene's potential choices, and randomly return one such scene. So it really isn't like drawing a card from a deck at all...
-
-The `card-image` property is used to indicate the deck's image.
+A scene with `is-deck: true` (no text, a set of tag choices) is a draw pile. Drawing picks
+a random available scene from the deck's potential choices. `card-image` sets the deck image.
 
 ### Cards
 
-Cards are implemented as dendry scenes that have the `is-card: true` property. Pinned cards have the `is-pinned-card: true` property. Cards are otherwise just normal scenes, and can lead to a chain of other scenes that are not cards. Transitioning back to the hand scene has to be done manually at the end of a scene chain.
-
-The `card-image` property is used to indicate the card image.
+Scenes with `is-card: true` (or `is-pinned-card: true`) are cards — otherwise normal scenes,
+and can lead to a chain of non-card scenes. Returning to the hand scene is done manually at
+the end of a chain. `card-image` sets the card image.
 
 ### Stat checks
 
-Using a stat check in a scene requires a few different properties to be in order:
-
-- `check-quality:` this is the name of a single numeric quality
-- `broad-difficulty:`  or `narrow-difficulty:` See FL wiki
-- `check-success-go-to:` scene to go to on success
-- `check-failure-go-to:` scene to go to on failure
-
-Selecting this scene will immediately transition to either the scene indicated by `check-success-go-to` or `check-failure-go-to`. The text in a stat check scene will be displayed before the results, on either success or failure.
-
-
+Combine `check-quality:` with `broad-difficulty:`/`narrow-difficulty:` and
+`check-success-go-to:` / `check-failure-go-to:`. Selecting the scene rolls the check and
+transitions accordingly; the scene's text is shown before the result.
 
 ## Debugging
 
-In the browser, the state is stored as `dendryUI.dendryEngine.state`. Qualities are at `dendryUI.dendryEngine.state.qualities`.
+Legacy (jQuery) UI: engine state is at `dendryUI.dendryEngine.state`, qualities at
+`dendryUI.dendryEngine.state.qualities`. The new Vue app (`ui/`) drives the engine
+headlessly via `ui/src/engine/`.

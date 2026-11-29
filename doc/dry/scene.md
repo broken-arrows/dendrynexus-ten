@@ -240,6 +240,82 @@ _Experimental_
 *Required*
 
 
+## choice image
+
+Portrait beside a choice. A conditional value on an option can override the destination portrait.
+
+## frequency var
+
+Expression for the selection weight.
+
+## role
+
+Named scene role used by the compiler and UI.
+
+## max visits var
+
+Expression for the visit limit.
+
+## call
+
+Runs the arrival actions of the selected target.
+
+## is deck
+
+Present the scene as a draw pile.
+
+## is pinned card
+
+Display the card directly on its hand scene.
+
+## is card
+
+The scene can be drawn into a hand.
+
+## card image
+
+Artwork for a deck or card.
+
+## face image
+
+Portrait displayed with the scene content.
+
+## is hand
+
+Display decks, drawn cards and pinned cards.
+
+## max cards
+
+Maximum number of drawn cards in the hand.
+
+## check quality
+
+Quality used for a stat check.
+
+## broad difficulty
+
+Difficulty of a broad stat check.
+
+## narrow difficulty
+
+Difficulty of a narrow stat check.
+
+## difficulty scaler
+
+Scale factor for a difficulty check.
+
+## difficulty increment
+
+Increment used for a difficulty check.
+
+## check success go to
+
+Destination on a successful check.
+
+## check failure go to
+
+Destination on a failed check.
+
 # Sub Scenes
 
 
@@ -264,3 +340,12 @@ _Experimental_
 ## priority
 
 ## frequency
+
+## choice image
+
+Portrait beside a choice. A conditional value on an option can override the destination portrait.
+
+## frequency var
+
+Expression for the selection weight.
+

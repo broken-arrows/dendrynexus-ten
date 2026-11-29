@@ -79,7 +79,7 @@
       var content = '\n(-13 -> -5) Foo';
       parse.parseFromContent('a.qdisplay.dry', content, function(err, result) {
         (!!err).should.be.true;
-        err.message.should.equal('Unknown range declaration.');
+        err.message.should.equal('Unknown range declaration: (-13 -> -5) Foo');
         done();
       });
     });

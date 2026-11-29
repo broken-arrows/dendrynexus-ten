@@ -202,7 +202,7 @@
     });
 
     it('should dump state to file', function(done) {
-      var tmp = '/tmp/test-dendry.state';
+      var tmp = require('path').join(require('os').tmpdir(), 'test-dendry-' + process.pid + '.state');
       var game = getTestGame();
       var out = new OutputAccumulator();
       var pin = new PredeterminedInput([
@@ -215,6 +215,7 @@
         (!!err).should.be.false;
         fs.readFile(tmp, function(err, json) {
           (!!err).should.be.false;
+          fs.unlinkSync(tmp);
           var state = JSON.parse(json);
           state.qualities.foo.should.equal(1);
           done();
@@ -223,7 +224,7 @@
     });
 
     it('should report file errors', function(done) {
-      var tmp = '/';
+      var tmp = require('os').tmpdir();
       var game = getTestGame();
       var out = new OutputAccumulator();
       var pin = new PredeterminedInput([
@@ -233,7 +234,7 @@
       var clint =  new CLUserInterface(game, out, pin);
       clint.run(function(err) {
         (!!err).should.be.false;
-        out.output[out.output.length - 3].should.match(/'\/'/);
+        out.output[out.output.length - 3].should.containEql(tmp);
         out.output[out.output.length - 2].should.match(
           /State not dumped, continuing\./
         );

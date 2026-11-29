@@ -286,7 +286,7 @@
         var json = '{"title":"The Title", "author":a}';
         engine.convertJSONToGame(json, function(err, game) {
           (!!err).should.be.true;
-          err.toString().should.equal('SyntaxError: Unexpected token a in JSON at position 31');
+          err.should.be.instanceOf(SyntaxError);
           done();
         });
       });
@@ -952,7 +952,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
-        choices.should.eql([
+        choices.map(function(choice) { return _.omit(choice, 'presentation'); }).should.eql([
           {id:'foo', canChoose:true,
            title:['Foo Link'], subtitle:['Foo subtitle']},
           {id:'bar', canChoose:true,
@@ -999,7 +999,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
-        choices.should.eql([
+        choices.map(function(choice) { return _.omit(choice, 'presentation'); }).should.eql([
           {id:'foo', canChoose:false,
            title:['Foo Link'], subtitle:['Foo scene unavailable.']},
           {id:'bar', canChoose:false,
@@ -1037,7 +1037,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
-        choices.should.eql([
+        choices.map(function(choice) { return _.omit(choice, 'presentation'); }).should.eql([
           {id:'bar', title:['Bar Link'], canChoose:true},
           {id:'dock', title:['Dock Link'], canChoose:true},
           {id:'foo', title:['Foo Link'], canChoose:true},
@@ -1071,7 +1071,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
-        choices.should.eql([
+        choices.map(function(choice) { return _.omit(choice, 'presentation'); }).should.eql([
           {id:'sun', title:['Sun Link'], canChoose:true},
           {id:'dock', title:['Dock Link'], canChoose:true},
           {id:'foo', title:['Foo Link'], canChoose:true},
@@ -1165,7 +1165,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
-        choices.should.eql([
+        choices.map(function(choice) { return _.omit(choice, 'presentation'); }).should.eql([
           {id:'sun', title:['Sun Link'], canChoose:true},
           {id:'dock', title:['Dock Link'], canChoose:true},
           {id:'trog', title:['Trog Link'], canChoose:true}
@@ -1321,7 +1321,7 @@
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
         choices.length.should.equal(1);
-        choices[0].title.should.eql(['The Foo (', 'Checked', ')']);
+        choices[0].title.should.eql(['The Foo (Checked)']);
       });
 
       it('honors content in scene title', function() {
@@ -1354,7 +1354,7 @@
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
         choices.length.should.equal(1);
-        choices[0].title.should.eql(['The Foo (', 'Checked', ')']);
+        choices[0].title.should.eql(['The Foo (Checked)']);
       });
 
       it('doesn\'t override explicit choices from a tag', function() {
@@ -1561,7 +1561,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         var choices = dendryEngine.getCurrentChoices();
-        choices.should.eql([
+        choices.map(function(choice) { return _.omit(choice, 'presentation'); }).should.eql([
           {id:'foo', title:['To the Foo'], canChoose:false},
           {id:'bar', title:['To the Bar'], canChoose:false},
           {id:'sun', title:['To the Sun'], canChoose:true}
@@ -1981,7 +1981,7 @@
         var dendryEngine = new engine.DendryEngine(ui, game);
         dendryEngine.beginGame();
         ui.content[0].should.eql([
-          {type:'heading', content:['The title']}
+          {type:'heading', content: 'The title'}
         ]);
       });
 
@@ -2018,7 +2018,7 @@
         ui.content[0].should.eql([
           {
             type:'paragraph',
-            content:['This should be visible.']
+            content: 'This should be visible.'
           }
         ]);
       });
@@ -2067,7 +2067,7 @@
         dendryEngine.beginGame();
         ui.content[0].should.eql([{
           type:'paragraph',
-          content: ['five', ',', 'zeroth', ',', 'terrible-2']
+          content: 'five,zeroth,terrible-2'
         }]);
       });
 
@@ -2102,7 +2102,7 @@
         dendryEngine.beginGame();
         ui.content[0].should.eql([{
           type:'paragraph',
-          content: ['5']
+          content: '5'
         }]);
       });
 
@@ -2143,7 +2143,7 @@
         dendryEngine.beginGame();
         ui.content[0].should.eql([{
           type:'paragraph',
-          content: ['5']
+          content: '5'
         }]);
       });
 
@@ -2192,7 +2192,7 @@
         dendryEngine.beginGame();
         ui.content[0].should.eql([{
           type:'paragraph',
-          content: ['Foo: ', '5']
+          content: 'Foo: 5'
         }]);
       });
 
@@ -2230,7 +2230,7 @@
         dendryEngine.beginGame();
         ui.content[0].should.eql([{
           type:'paragraph',
-          content: ['5', ',', '0']
+          content: '5,0'
         }]);
       });
 
@@ -2551,7 +2551,7 @@
         };
         var result = dendryEngine._makeDisplayContent(content, true);
         result.should.eql([
-          {type:'paragraph', content:{type:'emphasis-1', content:'Foo Bar'}}
+          {type:'paragraph', content:'<em>Foo Bar</em>'}
         ]);
       });
 
@@ -2578,7 +2578,7 @@
         }];
         var result = dendryEngine._makeDisplayContent(content, true);
         result.should.eql([
-          {type:'paragraph', content:{type:'emphasis-1', content:'Foo Bar'}}
+          {type:'paragraph', content:'<em>Foo Bar</em>'}
         ]);
       });
 
@@ -2612,7 +2612,7 @@
         };
         var result = dendryEngine._makeDisplayContent(content, true);
         result.should.eql([
-          {type:'paragraph', content:['0']}
+          {type:'paragraph', content: '0'}
         ]);
       });
 

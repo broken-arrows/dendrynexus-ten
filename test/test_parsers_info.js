@@ -23,7 +23,7 @@
       if (err) {
         return callback(err);
       }
-      parseFromContent(filename, content.toString(), callback);
+      parseFromContent(filename, content.toString().replace(/\r\n/g, '\n'), callback);
     });
   };
 
