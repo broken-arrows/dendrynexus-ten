@@ -19,6 +19,7 @@ Standalone fork of [DendryNexus](https://github.com/aucchen/dendrynexus), origin
   update individual positions. Use `none` to clear the layout. The chosen face
   image stays with its displayed page across continuations, save/load and locale
   refresh. Drawn cards keep the art selected at draw time.
+
 - **`choice-image` optional scene/choice attribute**: an image URL passed through as
   `choiceImage` in choice display records (a choice override takes precedence over
   its destination scene). Classic reuses `.card` and `.card-img` for illustrated
@@ -45,6 +46,48 @@ Standalone fork of [DendryNexus](https://github.com/aucchen/dendrynexus), origin
   [LOCALIZATION.md](LOCALIZATION.md) for the authoring and catalog contract.
 - **`on-display`-on-load fix**: `onDisplay` now re-fires when a saved state is loaded,
   before choices are recompiled, matching normal scene entry.
+- **`engine.describeScene(id)`**: reads a scene without entering it and returns
+  `{ id, title, content, choices }`. `title` is an HTML line. `content` uses the format
+  `ui.displayContent` receives (display paragraphs; turn them into HTML with
+  `contentToHTML.convert`). `choices` is the compiled choice list, with availability
+  and unavailable subtitles; localize it with `engine.renderChoices(choices)`.
+  It has no side effects. It does not run on-arrival or on-display, count a visit, change the scene or
+  `choiceCache`, call the UI, or consume randomness.
+- **`engine.runInPlace(id, { followSingleChoice, maxSteps })`**: runs scene `id` as if
+  the player had gone there from the current page, but the UI does not see the
+  navigation. It returns `{ completed, sceneId, content }`.
+  - On-arrival actions and `go-to` chains run as normal for every scene the run passes
+    through. The page it starts from becomes the return point, as with an `is-special`
+    scene.
+  - With `followSingleChoice`, a scene that offers exactly one choosable choice is
+    followed automatically, up to `maxSteps` (default 20). Hand scenes are never followed.
+  - The run is `completed` when it comes back to the starting page, through
+    `backSpecialScene`. That page is then restored with its choices recompiled, and the UI
+    receives only that restore. `content` holds everything displayed before it, in order,
+    in the `displayContent` format.
+  - If the run stops on a real decision, it is not completed. The UI then receives every
+    captured call in order, exactly as if the player had navigated there.
+  - It throws if called while a special scene is already open, before the game begins, or
+    with an unknown scene id. If an error is thrown mid-run, the UI is reconnected and the
+    error rethrown. State changes made before the error are not rolled back.
+  - Entering `id` directly skips the on-arrival of any parent page the player would
+    normally have visited first.
+
+  Both methods only add to the engine: nothing existing changes behaviour when they are
+  not called. Tests are in `test/test_engine_inplace.js`.
+
+- **Special-scene return point fix**: the page an `is-special` scene (or `runInPlace`)
+  interrupts is kept, not left. Its `on-departure` runs only when the player really leaves
+  it, and coming back through `backSpecialScene` neither counts another visit
+  (`max-visits`) nor re-evaluates its `go-to`. Before, each round trip ran the departure
+  hook, used up a visit, and could navigate away if the trip made a `go-to` condition true.
+
+  ```js
+  // An action run from a side panel, without leaving the current page.
+  var run = engine.runInPlace("advisor.act", { followSingleChoice: true });
+  if (run.completed)
+    panel.innerHTML = run.content.map(ui.contentToHTML.convert).join("");
+  ```
 
 ## Development
 
