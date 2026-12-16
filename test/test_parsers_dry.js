@@ -229,6 +229,44 @@
 
     // ----------------------------------------------------------------------
 
+    describe('line endings', function() {
+      var source = 'title: Foo\n\nFirst paragraph.\n\nSecond paragraph.\n\n' +
+        '@section\non-arrival: {!\n  Q.a = 1;\n!}\n\nSection text.\n';
+      var parsed = function(content, callback) {
+        parseFromContent('test.dry', content, function(err, result) {
+          noerr(err);
+          callback(result);
+        });
+      };
+
+      it('parses CRLF and LF sources identically', function(done) {
+        parsed(source, function(lf) {
+          parsed(source.replace(/\n/g, '\r\n'), function(crlf) {
+            JSON.stringify(crlf).should.equal(JSON.stringify(lf));
+            done();
+          });
+        });
+      });
+
+      it('parses a mixed source like its LF form', function(done) {
+        parsed(source, function(lf) {
+          parsed(source.replace('\n\nSecond', '\r\n\r\nSecond'), function(mixed) {
+            JSON.stringify(mixed).should.equal(JSON.stringify(lf));
+            done();
+          });
+        });
+      });
+
+      it('leaves no carriage return in the parsed content', function(done) {
+        parsed(source.replace(/\n/g, '\r\n'), function(result) {
+          JSON.stringify(result).should.not.containEql('\\r');
+          done();
+        });
+      });
+    });
+
+    // ----------------------------------------------------------------------
+
     describe('magic', function() {
       it('parses magic in properties', function(done) {
         var content = 'foo: {! return true; !}\nbar: 2';
