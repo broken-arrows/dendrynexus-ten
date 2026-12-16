@@ -1,0 +1,17 @@
+# Line endings: every text file is LF
+* text=auto eol=lf
+
+# Binary assets: never converted or diffed as text.
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.avif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
